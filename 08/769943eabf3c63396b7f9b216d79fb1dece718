@@ -1,0 +1,14 @@
+index.html
+  h_3907ae2065f1c5 2-2290
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "08769943eabf3c63396b7f9b216d79fb1dece718",
+  "prompts": {},
+  "humans": {
+    "h_3907ae2065f1c5": {
+      "author": "shaoqiu.xu <shaoqiu.xu@lkcoffee.com>"
+    }
+  }
+}
