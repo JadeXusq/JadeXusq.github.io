@@ -173,7 +173,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 
 .sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; border-right: 1px solid var(--border); background: var(--bg-subtle); }
 .sidebar-inner { padding: 28px 18px 40px; }
-.sidebar-section + .sidebar-section { margin-top: 26px; }
+.sidebar-section + .sidebar-section { margin-top: 18px; }
 .sidebar-title { margin: 0 0 10px; padding-left: 10px; color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .side-nav { display: flex; flex-direction: column; gap: 3px; }
 .side-nav button {
@@ -208,9 +208,9 @@ html[data-theme="dark"] .icon-moon { display: none; }
 }
 .side-tags button:hover, .toc-tags button:hover, .side-tags button.active, .toc-tags button.active { border-color: var(--accent); color: var(--accent); }
 
-.sidebar-card { margin: 28px 8px 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
-.sidebar-card strong { display: block; color: var(--text-strong); font-size: 12.5px; }
-.sidebar-card p { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+.sidebar-card { margin: 16px 8px 0; padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--card); }
+.sidebar-card strong { display: block; color: var(--text-strong); font-size: 12px; }
+.sidebar-card p { margin: 3px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 .sidebar-backdrop { display: none; }
 
 .main { min-width: 0; padding: 28px 42px 60px; }
@@ -481,20 +481,22 @@ body.reading-mode .detail-header { padding-top: 4px; }
   body.reading-mode .detail-back { top: 10px; }
 }
 
-.tool-links { display: grid; gap: 6px; padding-left: 10px; }
+.tool-links { display: grid; gap: 5px; padding-left: 10px; }
 .tool-links a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .tool-links a:hover { border-color: var(--accent); color: var(--accent); }
-.tool-links span { color: var(--faint); font-size: 11px; }
+.tool-mark { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.tool-label { flex: 1; }
+.tool-arrow { color: var(--faint); font-size: 11px; }
 
 .markdown-body img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 16px 0; }
 
@@ -556,14 +558,14 @@ body.reading-mode .detail-header { padding-top: 4px; }
 
           <div class="sidebar-card">
             <strong>静态优先的内容站</strong>
-            <p>历史文章完整保留；收藏、评论与草稿只保存在当前浏览器。</p>
+            <p>静态站点 · 本地数据 · 无需后端</p>
           </div>
 
           <div class="sidebar-section">
             <p class="sidebar-title">常用工具</p>
             <div class="tool-links">
-              <a href="https://jadexusq.github.io/grid-cutter/" target="_blank" rel="noreferrer">网格切割工具 <span>↗</span></a>
-              <a href="https://jadexusq.github.io/qr-generator/" target="_blank" rel="noreferrer">二维码生成器 <span>↗</span></a>
+              <a href="https://jadexusq.github.io/grid-cutter/" target="_blank" rel="noreferrer"><span class="tool-mark">切</span><span class="tool-label">网格切割工具</span><span class="tool-arrow">↗</span></a>
+              <a href="https://jadexusq.github.io/qr-generator/" target="_blank" rel="noreferrer"><span class="tool-mark">码</span><span class="tool-label">二维码生成器</span><span class="tool-arrow">↗</span></a>
             </div>
           </div>
         </div>
