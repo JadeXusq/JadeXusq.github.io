@@ -609,8 +609,8 @@ body.reading-mode .detail-header { padding-top: 4px; }
   .ai-filters { align-items: stretch; flex-direction: column; }
 }
 
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
-.home-block { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.home-grid { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+.home-block { min-width: 0; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
 .home-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .home-block-head h3 { margin: 0; font-size: 14px; }
 .home-block-head button { border: 0; background: transparent; color: var(--accent); font-size: 12px; }
@@ -765,7 +765,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
             <p class="crumb" id="crumb">首页 / 全部文章</p>
             <h2 id="content-title">最新文章</h2>
           </div>
-          <div class="sort-wrap">
+          <div class="sort-wrap" id="sort-wrap">
             <label for="sort-select">排序</label>
             <select id="sort-select">
               <option value="new">最新发布</option>
@@ -1523,7 +1523,8 @@ window.FORUM_CONTENT = {
 
     $("#crumb").textContent = crumb;
     $("#content-title").textContent = title;
-    $("#sort-select").style.visibility = isDetail || isAi || isHomeView() ? "hidden" : "visible";
+    $("#sort-select").style.visibility = "visible";
+    $("#sort-wrap").style.display = isDetail || isAi || isHomeView() ? "none" : "";
     const hero = $("#hero"); if (hero) hero.hidden = isDetail || isAi;
   }
 
