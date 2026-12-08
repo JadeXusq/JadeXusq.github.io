@@ -381,6 +381,61 @@ html[data-theme="dark"] .icon-moon { display: none; }
   .footer { font-size: 10.5px; }
 }
 
+.pagination {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--border);
+}
+.page-summary { color: var(--faint); font-size: 12px; }
+.page-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.page-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); font-weight: 600; }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.post-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+.post-nav button {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  color: var(--text);
+  text-align: left;
+}
+.post-nav button:hover { border-color: var(--accent); }
+.post-nav button span { color: var(--accent); font-size: 11.5px; }
+.post-nav button strong { color: var(--text-strong); font-size: 13.5px; line-height: 1.5; }
+
+@media (max-width: 600px) {
+  .pagination { justify-content: center; }
+  .post-nav { grid-template-columns: 1fr; }
+}
+
 .markdown-body img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 16px 0; }
 
 </style>
@@ -688,6 +743,8 @@ window.FORUM_CONTENT = {
     tag: null,
     query: "",
     sort: "new",
+    page: 1,
+    pageSize: 6,
     view: "list",
     currentId: null,
     bookmarks: new Set(readJSON(STORAGE.bookmarks, [])),
@@ -913,6 +970,40 @@ window.FORUM_CONTENT = {
     return result;
   }
 
+  function paginatedPosts() {
+    const posts = filteredPosts();
+    const totalPages = Math.max(1, Math.ceil(posts.length / state.pageSize));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+    const start = (state.page - 1) * state.pageSize;
+    return { items: posts.slice(start, start + state.pageSize), total: posts.length, totalPages, page: state.page };
+  }
+
+  function renderPagination(total, totalPages, page) {
+    if (totalPages <= 1) return "";
+    const buttons = [
+      '<button type="button" class="page-btn" data-page="' + (page - 1) + '"' + (page === 1 ? " disabled" : "") + ' aria-label="上一页">上一页</button>'
+    ];
+    for (let i = 1; i <= totalPages; i += 1) {
+      buttons.push(
+        '<button type="button" class="page-btn' +
+        (i === page ? " active" : "") +
+        '" data-page="' + i + '"' +
+        (i === page ? ' aria-current="page"' : "") +
+        ">" + i + "</button>"
+      );
+    }
+    buttons.push(
+      '<button type="button" class="page-btn" data-page="' + (page + 1) + '"' + (page === totalPages ? " disabled" : "") + ' aria-label="下一页">下一页</button>'
+    );
+    return (
+      '<nav class="pagination" aria-label="文章分页">' +
+      '<span class="page-summary">共 ' + total + " 篇 · 第 " + page + " / " + totalPages + " 页</span>" +
+      '<div class="page-buttons">' + buttons.join("") + "</div>" +
+      "</nav>"
+    );
+  }
+
   function bookmarkIcon() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4Z" /></svg>';
   }
@@ -1073,14 +1164,14 @@ window.FORUM_CONTENT = {
   }
 
   function renderCards() {
-    const posts = filteredPosts();
-    if (!posts.length) {
+    const { items, total, totalPages, page } = paginatedPosts();
+    if (!total) {
       $("#post-list").innerHTML =
         '<div class="empty-state"><strong>这里还没有内容</strong><span>换个分类或标签看看，也可以写下第一篇帖子。</span></div>';
       return;
     }
 
-    $("#post-list").innerHTML = posts
+    $("#post-list").innerHTML = items
       .map((post) => {
         const commentCount = getComments(post).length;
         return (
@@ -1118,7 +1209,7 @@ window.FORUM_CONTENT = {
           "</article>"
         );
       })
-      .join("");
+      .join("") + renderPagination(total, totalPages, page);
   }
 
   function renderDetail() {
@@ -1145,6 +1236,20 @@ window.FORUM_CONTENT = {
           )
           .join("")
       : '<div class="empty-state" style="padding:24px"><span>还没有评论，来留下第一句吧。</span></div>';
+
+    const ordered = filteredPosts();
+    const index = ordered.findIndex((item) => item.id === post.id);
+    const prev = index > 0 ? ordered[index - 1] : null;
+    const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : null;
+    const postNav =
+      '<nav class="post-nav" aria-label="文章导航">' +
+      (prev
+        ? '<button type="button" data-post="' + escapeHtml(prev.id) + '"><span>&larr; 上一篇</span><strong>' + escapeHtml(prev.title) + "</strong></button>"
+        : '<span class="post-nav-empty"></span>') +
+      (next
+        ? '<button type="button" data-post="' + escapeHtml(next.id) + '"><span>下一篇 &rarr;</span><strong>' + escapeHtml(next.title) + "</strong></button>"
+        : '<span class="post-nav-empty"></span>') +
+      "</nav>";
 
     $("#post-detail").innerHTML =
       '<button class="detail-back" type="button" data-action="archive">&larr; 返回列表</button>' +
@@ -1184,7 +1289,8 @@ window.FORUM_CONTENT = {
       '<div class="comment-list">' +
       commentHtml +
       "</div>" +
-      "</section>";
+      "</section>" +
+      postNav;
   }
 
   function renderToc() {
@@ -1272,6 +1378,7 @@ window.FORUM_CONTENT = {
     state.category = "all";
     state.tag = null;
     state.query = "";
+    state.page = 1;
     $("#search-input").value = "";
     closeSidebar();
     renderAll();
@@ -1281,6 +1388,7 @@ window.FORUM_CONTENT = {
   function goArchive() {
     state.view = "list";
     state.currentId = null;
+    state.page = 1;
     closeSidebar();
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1300,6 +1408,7 @@ window.FORUM_CONTENT = {
     state.currentId = null;
     state.category = id;
     state.tag = null;
+    state.page = 1;
     closeSidebar();
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1309,6 +1418,7 @@ window.FORUM_CONTENT = {
     state.view = "list";
     state.currentId = null;
     state.tag = state.tag === tag ? null : tag;
+    state.page = 1;
     closeSidebar();
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1393,6 +1503,7 @@ window.FORUM_CONTENT = {
     state.tag = null;
     state.query = "";
     state.view = "list";
+    state.page = 1;
     $("#search-input").value = "";
     closePostModal();
     renderAll();
@@ -1434,6 +1545,7 @@ window.FORUM_CONTENT = {
     writeJSON(STORAGE.bookmarks, Array.from(state.bookmarks));
     state.view = "list";
     state.currentId = null;
+    state.page = 1;
     renderAll();
     showToast("本地帖子已删除");
   }
@@ -1498,6 +1610,18 @@ window.FORUM_CONTENT = {
       return;
     }
 
+    const pageBtn = event.target.closest("[data-page]");
+    if (pageBtn) {
+      event.preventDefault();
+      if (pageBtn.disabled) return;
+      const page = Number(pageBtn.getAttribute("data-page"));
+      if (!Number.isFinite(page) || page < 1) return;
+      state.page = page;
+      renderContent();
+      $("#post-list").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
     const post = event.target.closest("[data-post]");
     if (post) {
       event.preventDefault();
@@ -1549,12 +1673,14 @@ window.FORUM_CONTENT = {
       state.query = value;
       state.view = "list";
       state.currentId = null;
+      state.page = 1;
       renderAll();
     }, 160);
   });
 
   $("#sort-select").addEventListener("change", (event) => {
     state.sort = event.target.value;
+    state.page = 1;
     renderContent();
   });
 
