@@ -173,7 +173,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 
 .sidebar { position: sticky; top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); overflow-y: auto; border-right: 1px solid var(--border); background: var(--bg-subtle); }
 .sidebar-inner { padding: 28px 18px 40px; }
-.sidebar-section + .sidebar-section { margin-top: 18px; }
+.sidebar-section + .sidebar-section { margin-top: 22px; }
 .sidebar-title { margin: 0 0 10px; padding-left: 10px; color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .side-nav { display: flex; flex-direction: column; gap: 3px; }
 .side-nav button {
@@ -194,7 +194,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .side-nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .side-nav .nav-badge { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 6px; background: var(--bg-soft); color: var(--faint); font-size: 11px; font-weight: 700; }
 .side-nav button.active .nav-badge { background: var(--accent); color: var(--accent-contrast); }
-.side-nav .nav-count { margin-left: auto; color: var(--faint); font-size: 11px; }
+.side-nav .nav-count { display: none; }
 
 .side-tags { display: flex; flex-wrap: wrap; gap: 7px; padding-left: 10px; }
 .side-tags button, .toc-tags button {
@@ -547,26 +547,21 @@ body.reading-mode .detail-header { padding-top: 4px; }
           </div>
 
           <div class="sidebar-section">
-            <p class="sidebar-title">分类</p>
-            <nav class="side-nav" id="category-nav"></nav>
-          </div>
-
-          <div class="sidebar-section">
-            <p class="sidebar-title">常用标签</p>
-            <div class="side-tags" id="side-tags"></div>
-          </div>
-
-          <div class="sidebar-card">
-            <strong>静态优先的内容站</strong>
-            <p>静态站点 · 本地数据 · 无需后端</p>
-          </div>
-
-          <div class="sidebar-section">
             <p class="sidebar-title">常用工具</p>
             <div class="tool-links">
               <a href="https://jadexusq.github.io/grid-cutter/" target="_blank" rel="noreferrer"><span class="tool-mark">切</span><span class="tool-label">网格切割工具</span><span class="tool-arrow">↗</span></a>
               <a href="https://jadexusq.github.io/qr-generator/" target="_blank" rel="noreferrer"><span class="tool-mark">码</span><span class="tool-label">二维码生成器</span><span class="tool-arrow">↗</span></a>
             </div>
+          </div>
+
+          <div class="sidebar-section">
+            <p class="sidebar-title">分类</p>
+            <nav class="side-nav" id="category-nav"></nav>
+          </div>
+
+          <div class="sidebar-card">
+            <strong>本地优先的内容管理</strong>
+            <p>内置示例文章开箱即用；新帖子、评论和收藏保存在当前浏览器。</p>
           </div>
         </div>
       </aside>
@@ -1245,7 +1240,8 @@ window.FORUM_CONTENT = {
           "</button>"
       )
       .join("");
-    $("#side-tags").innerHTML = sideHtml;
+    const sideTags = $("#side-tags");
+    if (sideTags) sideTags.innerHTML = sideHtml;
     $("#toc-tags").innerHTML = sideHtml;
   }
 
