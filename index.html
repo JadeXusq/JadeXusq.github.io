@@ -164,12 +164,41 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .menu-btn { display: none; }
 
 .layout {
+  position: relative;
   max-width: 1440px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   align-items: start;
 }
+
+.sidebar-resizer {
+  position: absolute;
+  top: var(--topbar-h);
+  left: calc(var(--sidebar-w) - 4px);
+  z-index: 30;
+  width: 8px;
+  height: calc(100vh - var(--topbar-h));
+  cursor: col-resize;
+  touch-action: none;
+  outline: 0;
+}
+.sidebar-resizer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.18s;
+}
+.sidebar-resizer:hover::before,
+.sidebar-resizer:focus-visible::before,
+.sidebar-resizer.dragging::before { background: var(--accent); }
+body.resizing-sidebar { user-select: none; -webkit-user-select: none; cursor: col-resize; }
+.sidebar-inner { max-width: 460px; }
 
 .sidebar {
   position: sticky;
@@ -372,6 +401,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 
 @media (max-width: 760px) {
   :root { --topbar-h: 60px; }
+  .sidebar-resizer { display: none; }
   .topbar { padding: 0 14px; gap: 10px; }
   .menu-btn { display: inline-flex; }
   .brand-text small { display: none; }
@@ -472,6 +502,7 @@ body.reading-mode .post-list,
 body.reading-mode .ai-panel { display: none !important; }
 
 body.reading-mode .layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); max-width: none; margin: 0; }
+body.reading-mode .sidebar-resizer { top: 0; height: 100vh; }
 body.reading-mode .sidebar { display: block; top: 0; height: 100vh; }
 body.reading-mode .main { padding: 32px 42px 72px; }
 body.reading-mode .post-detail { max-width: 820px; margin: 0 auto; }
@@ -775,6 +806,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
         </div>
       </aside>
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+      <div class="sidebar-resizer" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="拖拽调整侧栏宽度（双击恢复默认）" tabindex="0"></div>
 
       <main class="main" id="main">
         <div class="content-bar" id="content-bar">
@@ -1012,8 +1044,13 @@ window.FORUM_CONTENT = {
     comments: "jade-forum:comments",
     bookmarks: "jade-forum:bookmarks",
     theme: "jade-forum:theme",
-    aiCache: "jade-forum:aihot-cache"
+    aiCache: "jade-forum:aihot-cache",
+    sidebar: "jade-forum:sidebar-w"
   };
+
+  const SIDEBAR_DEFAULT = 244;
+  const SIDEBAR_MIN = 180;
+  const SIDEBAR_MAX_RATIO = 0.6;
 
   const AIHOT_ORIGIN = "https://aihot.news";
   const AI_TABS = [
@@ -1044,6 +1081,7 @@ window.FORUM_CONTENT = {
     bookmarks: new Set(readJSON(STORAGE.bookmarks, [])),
     comments: readJSON(STORAGE.comments, {}),
     theme: localStorage.getItem(STORAGE.theme) || "light",
+    sidebarWidth: SIDEBAR_DEFAULT,
     ai: {
       tab: "selected",
       category: "all",
@@ -1642,6 +1680,83 @@ window.FORUM_CONTENT = {
         );
       })
       .join("") + renderPagination(total, totalPages, page);
+  }
+
+  function sidebarMaxWidth() {
+    return Math.max(SIDEBAR_MIN, Math.round(window.innerWidth * SIDEBAR_MAX_RATIO));
+  }
+
+  function setSidebarWidth(value, persist) {
+    const width = Math.max(SIDEBAR_MIN, Math.min(sidebarMaxWidth(), Math.round(Number(value) || SIDEBAR_DEFAULT)));
+    state.sidebarWidth = width;
+    document.documentElement.style.setProperty("--sidebar-w", width + "px");
+    if (persist) {
+      try { localStorage.setItem(STORAGE.sidebar, String(width)); } catch (error) { /* storage unavailable */ }
+    }
+    return width;
+  }
+
+  function initSidebarResizer() {
+    const handle = $("#sidebar-resizer");
+    const layout = $(".layout");
+    if (!handle || !layout) return;
+
+    const stored = Number(localStorage.getItem(STORAGE.sidebar));
+    setSidebarWidth(stored > 0 ? stored : SIDEBAR_DEFAULT, false);
+
+    let dragging = false;
+
+    const widthFromEvent = (event) => {
+      const rect = layout.getBoundingClientRect();
+      return event.clientX - rect.left;
+    };
+
+    const stop = () => {
+      if (!dragging) return;
+      dragging = false;
+      handle.classList.remove("dragging");
+      document.body.classList.remove("resizing-sidebar");
+      setSidebarWidth(state.sidebarWidth, true);
+    };
+
+    handle.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      dragging = true;
+      handle.classList.add("dragging");
+      document.body.classList.add("resizing-sidebar");
+      try { handle.setPointerCapture(event.pointerId); } catch (error) { /* synthetic pointer */ }
+      event.preventDefault();
+    });
+
+    handle.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      setSidebarWidth(widthFromEvent(event), false);
+    });
+
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+    handle.addEventListener("lostpointercapture", stop);
+
+    handle.addEventListener("dblclick", () => setSidebarWidth(SIDEBAR_DEFAULT, true));
+
+    handle.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 40 : 12;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setSidebarWidth(state.sidebarWidth - step, true);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setSidebarWidth(state.sidebarWidth + step, true);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setSidebarWidth(SIDEBAR_MIN, true);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setSidebarWidth(sidebarMaxWidth(), true);
+      }
+    });
+
+    window.addEventListener("resize", () => setSidebarWidth(state.sidebarWidth, false));
   }
 
   function goAi(tab) {
@@ -2435,6 +2550,7 @@ window.FORUM_CONTENT = {
   });
 
   state.posts = getAllPosts();
+  initSidebarResizer();
   window.addEventListener("hashchange", applyRoute);
   applyRoute();
 })();
