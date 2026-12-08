@@ -1539,7 +1539,7 @@ window.FORUM_CONTENT = {
 
   function renderHome() {
     const data = state.ai.data[aiCacheKey("selected")];
-    const aiItems = data && Array.isArray(data.items) ? data.items.slice(0, 4) : [];
+    const aiItems = data && Array.isArray(data.items) ? data.items.slice(0, 7) : [];
     const featuredIds = ["media-session", "webpack-proxy", "array-vs-object", "tinify-guide-zh"];
     const featured = featuredIds
       .map((id) => state.posts.find((post) => post.id === id))
