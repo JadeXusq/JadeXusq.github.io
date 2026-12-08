@@ -27,7 +27,7 @@
   --radius: 14px;
   --topbar-h: 68px;
   --sidebar-w: 244px;
-  --toc-w: 214px;
+  --toc-w: 0px;
   color-scheme: light;
 }
 
@@ -167,7 +167,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
   max-width: 1440px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   align-items: start;
 }
 
@@ -593,19 +593,6 @@ body.reading-mode .detail-header { padding-top: 4px; }
         </footer>
       </main>
 
-      <aside class="toc" id="toc">
-        <div class="toc-inner">
-          <div class="toc-block" id="toc-block"></div>
-          <div class="toc-block">
-            <p class="toc-title">热门标签</p>
-            <div class="toc-tags" id="toc-tags"></div>
-          </div>
-          <div class="toc-block toc-note">
-            <p class="toc-title">提示</p>
-            <p>点击文章进入阅读模式；点击标签或左侧分类可以筛选内容。</p>
-          </div>
-        </div>
-      </aside>
     </div>
   </div>
 
@@ -1242,7 +1229,8 @@ window.FORUM_CONTENT = {
       .join("");
     const sideTags = $("#side-tags");
     if (sideTags) sideTags.innerHTML = sideHtml;
-    $("#toc-tags").innerHTML = sideHtml;
+    const tocTags = $("#toc-tags");
+    if (tocTags) tocTags.innerHTML = sideHtml;
   }
 
   function renderHeroStats() {
@@ -1422,6 +1410,7 @@ window.FORUM_CONTENT = {
   }
 
   function renderToc() {
+    if (!$("#toc-tags") && !$("#toc-block")) return;
     if (state.view === "detail") {
       const post = state.posts.find((item) => item.id === state.currentId);
       const headings = post
