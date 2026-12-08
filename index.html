@@ -608,6 +608,33 @@ body.reading-mode .detail-header { padding-top: 4px; }
   .ai-filters { align-items: stretch; flex-direction: column; }
 }
 
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+.home-block { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.home-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.home-block-head h3 { margin: 0; font-size: 14px; }
+.home-block-head button { border: 0; background: transparent; color: var(--accent); font-size: 12px; }
+.home-ai-list { display: grid; gap: 2px; }
+.home-ai-row { display: flex; align-items: center; gap: 8px; padding: 9px 6px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 12.5px; }
+.home-ai-row:last-child { border-bottom: 0; }
+.home-ai-row:hover { color: var(--accent); }
+.home-ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.home-ai-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-ai-time { color: var(--faint); font-size: 11px; flex-shrink: 0; }
+.home-featured-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.home-feature-card { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); cursor: pointer; }
+.home-feature-card:hover { border-color: var(--accent); }
+.home-feature-card h4 { margin: 7px 0 5px; font-size: 12.5px; line-height: 1.5; }
+.home-feature-card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home-feature-meta { display: flex; gap: 10px; margin-top: 8px; color: var(--faint); font-size: 10.5px; }
+.home-note { margin-top: 16px; color: var(--faint); font-size: 11.5px; text-align: center; }
+
+@media (max-width: 900px) {
+  .home-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .home-featured-grid { grid-template-columns: 1fr; }
+}
+
 .markdown-body img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 16px 0; }
 
 </style>
@@ -671,10 +698,6 @@ body.reading-mode .detail-header { padding-top: 4px; }
             <nav class="side-nav" id="category-nav"></nav>
           </div>
 
-          <div class="sidebar-card">
-            <strong>本地优先的内容管理</strong>
-            <p>内置示例文章开箱即用；新帖子、评论和收藏保存在当前浏览器。</p>
-          </div>
         </div>
       </aside>
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -1421,6 +1444,9 @@ window.FORUM_CONTENT = {
       const tab = AI_TABS.find((item) => item.id === state.ai.tab);
       crumb = "首页 / AI 速递";
       title = tab ? tab.name : "AI 速递";
+    } else if (isHomeView()) {
+      crumb = "首页 / 精选";
+      title = "首页精选";
     } else if (isDetail && post) {
       crumb = "首页 / " + categoryName(post.category) + " / 正文";
       title = post.title;
@@ -1440,8 +1466,59 @@ window.FORUM_CONTENT = {
 
     $("#crumb").textContent = crumb;
     $("#content-title").textContent = title;
-    $("#sort-select").style.visibility = isDetail || isAi ? "hidden" : "visible";
+    $("#sort-select").style.visibility = isDetail || isAi || isHomeView() ? "hidden" : "visible";
     const hero = $("#hero"); if (hero) hero.hidden = isDetail || isAi;
+  }
+
+  function isHomeView() {
+    return state.view === "list" && state.category === "all" && !state.tag && !state.query;
+  }
+
+  function renderHome() {
+    const data = state.ai.data[aiCacheKey("selected")];
+    const aiItems = data && Array.isArray(data.items) ? data.items.slice(0, 4) : [];
+    const featuredIds = ["media-session", "webpack-proxy", "array-vs-object", "tinify-guide-zh"];
+    const featured = featuredIds
+      .map((id) => state.posts.find((post) => post.id === id))
+      .filter(Boolean);
+
+    const aiHtml = aiItems.length
+      ? aiItems.map((item) => {
+          const target = safeUrl(item.links && item.links.aihot);
+          return (
+            '<a class="home-ai-row" href="' + escapeHtml(target) + '" target="_blank" rel="noreferrer">' +
+            '<span class="home-ai-dot"></span><span class="home-ai-title">' +
+            escapeHtml(item.title || "") + "</span><span class=\"home-ai-time\">" +
+            formatAiTime(item.publishedAt) + "</span></a>"
+          );
+        }).join("")
+      : '<div class="ai-state" style="padding:18px"><strong>' +
+        (state.ai.loading ? "正在获取 AI 资讯" : "AI 资讯暂时不可用") + "</strong><span>" +
+        (state.ai.loading ? "匿名请求中，请稍候…" : "可以去 AI 速递页面手动刷新。") + "</span></div>";
+
+    $("#post-list").innerHTML =
+      '<div class="home-grid">' +
+      '<section class="home-block home-ai">' +
+      '<div class="home-block-head"><h3>AI 速递 · 今日精选</h3><button type="button" data-action="ai">查看全部 →</button></div>' +
+      '<div class="home-ai-list">' + aiHtml + "</div>" +
+      "</section>" +
+      '<section class="home-block home-featured">' +
+      '<div class="home-block-head"><h3>值得在读</h3><button type="button" data-action="archive">全部文章 →</button></div>' +
+      '<div class="home-featured-grid">' +
+      featured.map((post) =>
+        '<article class="home-feature-card" data-post="' + escapeHtml(post.id) + '" tabindex="0">' +
+        '<span class="category-pill">' + escapeHtml(categoryName(post.category)) + "</span>" +
+        "<h4>" + escapeHtml(post.title) + "</h4>" +
+        "<p>" + escapeHtml(post.excerpt || stripMarkdown(post.body)) + "</p>" +
+        '<div class="home-feature-meta"><span>' + formatDate(post.date) + "</span><span>约 " +
+        (post.readTime || 3) + " 分钟</span></div></article>"
+      ).join("") +
+      "</div></section></div>" +
+      '<div class="home-note">这里只放精选内容。归档、分类和标签用于查找全部文章。</div>';
+
+    if (!data || (Date.now() - (state.ai.loadedAt[aiCacheKey("selected")] || 0) >= 60000)) {
+      loadAiData({ tab: "selected" });
+    }
   }
 
   function renderCards() {
@@ -1529,7 +1606,7 @@ window.FORUM_CONTENT = {
 
   function loadAiData(options) {
     const opts = options || {};
-    const tab = state.ai.tab;
+    const tab = opts.tab || state.ai.tab;
     const key = aiCacheKey(tab);
     const now = Date.now();
     if (!opts.force && state.ai.data[key] && now - (state.ai.loadedAt[key] || 0) < 60000) return;
@@ -1588,6 +1665,7 @@ window.FORUM_CONTENT = {
         if (reqId !== state.ai.reqId) return;
         state.ai.loading = false;
         updateAiResults();
+        if (tab === "selected" && isHomeView()) renderHome();
       });
   }
 
@@ -1915,6 +1993,7 @@ window.FORUM_CONTENT = {
     if (panel) panel.hidden = !isAi;
     if (isDetail) renderDetail();
     else if (isAi) renderAiPanel();
+    else if (isHomeView()) renderHome();
     else renderCards();
   }
 
