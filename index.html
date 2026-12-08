@@ -438,6 +438,49 @@ html[data-theme="dark"] .icon-moon { display: none; }
   .post-nav { grid-template-columns: 1fr; }
 }
 
+.comments-fold { margin-top: 34px; border-top: 1px solid var(--border); }
+.comments-fold summary {
+  padding: 16px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.comments-fold summary::-webkit-details-marker { display: none; }
+.comments-fold summary::before { content: "+ "; color: var(--accent); }
+.comments-fold[open] summary::before { content: "− "; }
+.comments-fold .comments { margin-top: 0; border-top: 0; padding-top: 0; }
+
+body.reading-mode .topbar,
+body.reading-mode .sidebar,
+body.reading-mode .sidebar-backdrop,
+body.reading-mode .toc,
+body.reading-mode .content-bar,
+body.reading-mode .footer,
+body.reading-mode .post-list { display: none !important; }
+
+body.reading-mode .layout { display: block; max-width: 820px; margin: 0 auto; }
+body.reading-mode .main { padding: 32px 26px 72px; }
+body.reading-mode .post-detail { max-width: 100%; margin: 0; }
+body.reading-mode .detail-back {
+  position: sticky;
+  top: 16px;
+  z-index: 5;
+  margin-bottom: 18px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+body.reading-mode .detail-header { padding-top: 4px; }
+
+@media (max-width: 600px) {
+  body.reading-mode .main { padding: 24px 18px 60px; }
+  body.reading-mode .detail-back { top: 10px; }
+}
+
 .markdown-body img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 16px 0; }
 
 </style>
@@ -916,6 +959,66 @@ window.FORUM_CONTENT = {
     return parts.length === 3 ? parts.join(".") : String(date || "");
   }
 
+  function buildListRoute(page) {
+    let path = "/archive";
+    if (state.query) path = "/search/" + encodeURIComponent(state.query);
+    else if (state.tag) path = "/tag/" + encodeURIComponent(state.tag);
+    else if (state.category !== "all") path = "/category/" + encodeURIComponent(state.category);
+    if (page && page > 1) path += "/page/" + page;
+    return path;
+  }
+
+  function navigate(path) {
+    const target = path.charAt(0) === "#" ? path : "#" + path;
+    if (window.location.hash === target) applyRoute();
+    else window.location.hash = target;
+  }
+
+  function applyRoute() {
+    let raw = "";
+    try {
+      raw = decodeURIComponent(window.location.hash.replace(/^#\/?/, ""));
+    } catch (error) {
+      raw = "";
+    }
+    const parts = raw.split("/").filter(Boolean);
+
+    state.view = "list";
+    state.category = "all";
+    state.tag = null;
+    state.query = "";
+    state.currentId = null;
+    state.page = 1;
+
+    if (parts[0] === "post" && parts[1]) {
+      state.view = "detail";
+      state.currentId = parts[1];
+    } else if (parts[0] === "about") {
+      state.view = "detail";
+      state.currentId = "about";
+    } else if (parts[0] === "category" && parts[1]) {
+      if (content.categories.some((item) => item.id === parts[1])) state.category = parts[1];
+    } else if (parts[0] === "tag" && parts[1]) {
+      state.tag = parts[1];
+    } else if (parts[0] === "search" && parts[1]) {
+      state.query = parts[1];
+      $("#search-input").value = parts[1];
+    } else {
+      $("#search-input").value = "";
+    }
+
+    for (let i = 0; i < parts.length - 1; i += 1) {
+      if (parts[i] === "page") state.page = Math.max(1, Number(parts[i + 1]) || 1);
+    }
+
+    if (state.view === "detail" && !state.posts.some((post) => post.id === state.currentId)) {
+      state.view = "list";
+      state.currentId = null;
+    }
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
   function getAllPosts() {
     const local = readJSON(STORAGE.posts, []);
     return Array.isArray(local) ? local.concat(content.posts) : content.posts.slice();
@@ -1282,6 +1385,7 @@ window.FORUM_CONTENT = {
       '<div class="markdown-body">' +
       markdownToHtml(post.body) +
       "</div>" +
+      '<details class="comments-fold"><summary>评论 (' + comments.length + ')</summary>' +
       '<section class="comments"><h3>评论</h3>' +
       '<form class="comment-form" id="comment-form">' +
       '<input name="name" type="text" maxlength="24" placeholder="你的称呼（可留空）" />' +
@@ -1292,6 +1396,7 @@ window.FORUM_CONTENT = {
       commentHtml +
       "</div>" +
       "</section>" +
+      "</details>" +
       postNav;
   }
 
@@ -1353,10 +1458,18 @@ window.FORUM_CONTENT = {
     else renderCards();
   }
 
+  function applyReadingMode() {
+    const detail = state.view === "detail";
+    document.body.classList.toggle("reading-mode", detail);
+    const post = detail ? state.posts.find((item) => item.id === state.currentId) : null;
+    document.title = post ? post.title + " · JadeXusq" : "JadeXusq · 技术笔记与个人博客";
+  }
+
   function renderAll() {
     state.theme === "dark"
       ? document.documentElement.setAttribute("data-theme", "dark")
       : document.documentElement.setAttribute("data-theme", "light");
+    applyReadingMode();
     renderSideNav();
     renderCategories();
     renderTagBlocks();
@@ -1376,54 +1489,29 @@ window.FORUM_CONTENT = {
   }
 
   function goHome() {
-    state.view = "list";
-    state.category = "all";
-    state.tag = null;
-    state.query = "";
-    state.page = 1;
-    $("#search-input").value = "";
     closeSidebar();
-    renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate("/");
   }
 
   function goArchive() {
-    state.view = "list";
-    state.currentId = null;
-    state.page = 1;
     closeSidebar();
-    renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate("/archive");
   }
 
   function openPost(id) {
     if (!state.posts.some((post) => post.id === id)) return;
-    state.view = "detail";
-    state.currentId = id;
     closeSidebar();
-    renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate("/post/" + encodeURIComponent(id));
   }
 
   function setCategory(id) {
-    state.view = "list";
-    state.currentId = null;
-    state.category = id;
-    state.tag = null;
-    state.page = 1;
     closeSidebar();
-    renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate("/category/" + encodeURIComponent(id));
   }
 
   function setTag(tag) {
-    state.view = "list";
-    state.currentId = null;
-    state.tag = state.tag === tag ? null : tag;
-    state.page = 1;
     closeSidebar();
-    renderAll();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    navigate(state.tag === tag ? "/archive" : "/tag/" + encodeURIComponent(tag));
   }
 
   let toastTimer = null;
@@ -1618,9 +1706,7 @@ window.FORUM_CONTENT = {
       if (pageBtn.disabled) return;
       const page = Number(pageBtn.getAttribute("data-page"));
       if (!Number.isFinite(page) || page < 1) return;
-      state.page = page;
-      renderContent();
-      $("#post-list").scrollIntoView({ behavior: "smooth", block: "start" });
+      navigate(buildListRoute(page));
       return;
     }
 
@@ -1672,11 +1758,7 @@ window.FORUM_CONTENT = {
     const value = event.target.value.trim();
     clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
-      state.query = value;
-      state.view = "list";
-      state.currentId = null;
-      state.page = 1;
-      renderAll();
+      navigate(value ? "/search/" + encodeURIComponent(value) : "/archive");
     }, 160);
   });
 
@@ -1694,7 +1776,8 @@ window.FORUM_CONTENT = {
   });
 
   state.posts = getAllPosts();
-  renderAll();
+  window.addEventListener("hashchange", applyRoute);
+  applyRoute();
 })();
 
 </script>
