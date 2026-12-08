@@ -211,7 +211,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .sidebar-card p { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
 .sidebar-backdrop { display: none; }
 
-.main { min-width: 0; padding: 36px 42px 60px; }
+.main { min-width: 0; padding: 28px 42px 60px; }
 
 .hero {
   position: relative;
@@ -236,7 +236,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .stat-card strong { display: block; color: var(--text-strong); font-size: 25px; line-height: 1.2; }
 .stat-card span { color: var(--muted); font-size: 11.5px; }
 
-.content-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 38px 0 18px; }
+.content-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 18px 0 18px; }
 .crumb { margin: 0 0 4px; color: var(--faint); font-size: 11.5px; }
 .content-bar h2 { margin: 0; color: var(--text-strong); font-size: 22px; }
 .sort-wrap { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
@@ -376,7 +376,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
   .stat-card { padding: 11px; }
   .stat-card strong { font-size: 20px; }
   .stat-card span { font-size: 10px; }
-  .content-bar { margin-top: 28px; }
+  .content-bar { margin-top: 14px; }
   .post-card { min-height: 0; padding: 18px; }
   .footer { font-size: 10.5px; }
 }
@@ -448,19 +448,6 @@ html[data-theme="dark"] .icon-moon { display: none; }
       <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
       <main class="main" id="main">
-        <section class="hero" id="hero">
-          <div class="hero-copy">
-            <p class="eyebrow">DEVELOPER NOTES</p>
-            <h1>把实践写下来，<br>让经验可以复用。</h1>
-            <p class="hero-desc">JadeXusq 的技术笔记与个人博客：从媒体会话 API 到 webpack 代理，从 Taro 踩坑到图片压缩工具，按主题重新整理，随时可读。</p>
-            <div class="hero-actions">
-              <button class="primary-btn large" data-action="archive" type="button">浏览全部文章</button>
-              <button class="ghost-btn large" data-action="new-post" type="button">写下新笔记</button>
-            </div>
-          </div>
-          <div class="hero-stats" id="hero-stats"></div>
-        </section>
-
         <div class="content-bar" id="content-bar">
           <div>
             <p class="crumb" id="crumb">首页 / 全部文章</p>
@@ -1042,6 +1029,7 @@ window.FORUM_CONTENT = {
   }
 
   function renderHeroStats() {
+    if (!$("#hero-stats")) return;
     const categories = new Set(state.posts.map((post) => post.category)).size;
     $("#hero-stats").innerHTML = [
       [state.posts.length, "篇帖子"],
@@ -1081,7 +1069,7 @@ window.FORUM_CONTENT = {
     $("#crumb").textContent = crumb;
     $("#content-title").textContent = title;
     $("#sort-select").style.visibility = isDetail ? "hidden" : "visible";
-    $("#hero").hidden = isDetail;
+    const hero = $("#hero"); if (hero) hero.hidden = isDetail;
   }
 
   function renderCards() {
