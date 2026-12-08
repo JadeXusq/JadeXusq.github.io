@@ -453,16 +453,16 @@ html[data-theme="dark"] .icon-moon { display: none; }
 .comments-fold .comments { margin-top: 0; border-top: 0; padding-top: 0; }
 
 body.reading-mode .topbar,
-body.reading-mode .sidebar,
-body.reading-mode .sidebar-backdrop,
 body.reading-mode .toc,
 body.reading-mode .content-bar,
 body.reading-mode .footer,
-body.reading-mode .post-list { display: none !important; }
+body.reading-mode .post-list,
+body.reading-mode .ai-panel { display: none !important; }
 
-body.reading-mode .layout { display: block; max-width: 820px; margin: 0 auto; }
-body.reading-mode .main { padding: 32px 26px 72px; }
-body.reading-mode .post-detail { max-width: 100%; margin: 0; }
+body.reading-mode .layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); max-width: none; margin: 0; }
+body.reading-mode .sidebar { display: block; top: 0; height: 100vh; }
+body.reading-mode .main { padding: 32px 42px 72px; }
+body.reading-mode .post-detail { max-width: 820px; margin: 0 auto; }
 body.reading-mode .detail-back {
   position: sticky;
   top: 16px;
@@ -475,6 +475,18 @@ body.reading-mode .detail-back {
   box-shadow: var(--shadow);
 }
 body.reading-mode .detail-header { padding-top: 4px; }
+
+@media (max-width: 900px) {
+  body.reading-mode .topbar { display: flex !important; }
+  body.reading-mode .topbar .brand,
+  body.reading-mode .topbar .topnav,
+  body.reading-mode .topbar .search-box,
+  body.reading-mode #theme-btn,
+  body.reading-mode #new-post-btn { display: none; }
+  body.reading-mode .layout { display: block; }
+  body.reading-mode .sidebar { top: var(--topbar-h); height: calc(100vh - var(--topbar-h)); }
+  body.reading-mode .main { padding: 24px 20px 64px; }
+}
 
 @media (max-width: 600px) {
   body.reading-mode .main { padding: 24px 18px 60px; }
@@ -498,6 +510,104 @@ body.reading-mode .detail-header { padding-top: 4px; }
 .tool-label { flex: 1; }
 .tool-arrow { color: var(--faint); font-size: 11px; }
 
+.ai-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(120deg, var(--accent-soft), var(--card) 62%);
+}
+.ai-intro h3 { margin: 0 0 5px; font-size: 17px; }
+.ai-intro p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+.ai-intro .ai-badge { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: var(--bg); color: var(--accent); font-size: 11px; font-weight: 700; }
+.ai-toolbar { margin: 18px 0 14px; display: grid; gap: 12px; }
+.ai-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-tabs button,
+.ai-chips button {
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 12.5px;
+  transition: 0.18s ease;
+}
+.ai-tabs button.active,
+.ai-chips button.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.ai-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.ai-chips button { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; }
+.ai-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 200px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+}
+.ai-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 12.5px; }
+.ai-refresh { padding: 7px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--card); color: var(--muted); font-size: 12px; }
+.ai-refresh:hover { border-color: var(--accent); color: var(--accent); }
+.ai-results { display: grid; gap: 10px; }
+.ai-card {
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  transition: 0.18s ease;
+}
+.ai-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.ai-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 7px; }
+.ai-card h4 { margin: 0 0 6px; font-size: 14.5px; line-height: 1.5; }
+.ai-card h4 a { color: var(--text-strong); }
+.ai-card h4 a:hover { color: var(--accent); }
+.ai-card p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.ai-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; color: var(--faint); font-size: 11px; }
+.ai-card-meta a { color: var(--accent); }
+.ai-rank {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ai-card-head .category-pill { padding: 3px 8px; font-size: 10.5px; }
+.ai-story { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ai-story .ai-rank { flex-shrink: 0; }
+.ai-story h4 { margin: 0; }
+.ai-lead { margin-bottom: 14px; padding: 16px 18px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--card); }
+.ai-lead h4 { margin: 0 0 6px; font-size: 15px; }
+.ai-lead p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.ai-section-title { margin: 18px 0 9px; color: var(--text-strong); font-size: 13px; font-weight: 700; }
+.ai-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--faint); font-size: 11px; }
+.ai-foot a { color: var(--accent); }
+.ai-state {
+  padding: 34px 20px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+.ai-state strong { display: block; margin-bottom: 6px; color: var(--text-strong); font-size: 14px; }
+.ai-more { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--accent); font-size: 12.5px; }
+.ai-more:hover { border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  .ai-intro { align-items: flex-start; flex-direction: column; }
+  .ai-search { min-width: 100%; }
+  .ai-filters { align-items: stretch; flex-direction: column; }
+}
+
 .markdown-body img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 16px 0; }
 
 </style>
@@ -517,7 +627,7 @@ body.reading-mode .detail-header { padding-top: 4px; }
         </span>
       </a>
 
-      <nav aria-label="顶部导航" class="topnav"><a data-action="home" href="#">首页</a><a data-action="archive" href="#">归档</a><a data-action="about" href="#">关于</a><a href="https://github.com/JadeXusq" target="_blank" rel="noreferrer">GitHub</a></nav>
+      <nav aria-label="顶部导航" class="topnav"><a data-action="home" href="#">首页</a><a data-action="archive" href="#">归档</a><a data-action="ai" href="#">AI 速递</a><a data-action="about" href="#">关于</a><a href="https://github.com/JadeXusq" target="_blank" rel="noreferrer">GitHub</a></nav>
 
       <div class="topbar-spacer"></div>
 
@@ -551,7 +661,7 @@ body.reading-mode .detail-header { padding-top: 4px; }
             <div class="tool-links">
               <a href="https://jadexusq.github.io/grid-cutter/" target="_blank" rel="noreferrer"><span class="tool-mark">切</span><span class="tool-label">网格切割工具</span><span class="tool-arrow">↗</span></a>
               <a href="https://jadexusq.github.io/qr-generator/" target="_blank" rel="noreferrer"><span class="tool-mark">码</span><span class="tool-label">二维码生成器</span><span class="tool-arrow">↗</span></a>
-              <a href="https://aihot.news/agent?tab=api" target="_blank" rel="noreferrer"><span class="tool-mark">AI</span><span class="tool-label">AI 新闻开放 API</span><span class="tool-arrow">↗</span></a>
+              <a href="#/ai"><span class="tool-mark">AI</span><span class="tool-label">AI 速递</span><span class="tool-arrow">→</span></a>
               <a href="https://www.npmjs.com/package/tinify-compress-anywhere" target="_blank" rel="noreferrer"><span class="tool-mark">链</span><span class="tool-label">tinify-compress-anywhere</span><span class="tool-arrow">↗</span></a>
             </div>
           </div>
@@ -588,6 +698,8 @@ body.reading-mode .detail-header { padding-top: 4px; }
         <section class="post-list" id="post-list"></section>
 
         <section class="post-detail" hidden id="post-detail"></section>
+
+        <section class="ai-panel" hidden id="ai-panel"></section>
 
         <footer class="footer">
           <span>JadeXusq · 用静态文件构建，适合云端长期托管</span>
@@ -759,7 +871,7 @@ window.FORUM_CONTENT = {
       ],
       "date": "2026-12-08",
       "excerpt": "匿名 GET、无需 API Key 的 AI 新闻 REST API，提供精选动态、搜索、热点与日报 JSON 接口。",
-      "body": "# AI 新闻开放 API\n\n[AIHOT Agent API](https://aihot.news/agent?tab=api) 提供公开的只读 REST API（v2.0.0）：匿名 GET 请求，无需 API Key。\n\n## 可用能力\n\n- AI 精选动态\n- 全文搜索\n- 热点榜单\n- 日报 JSON 接口\n- OpenAPI 3.1 定义\n\n## 适合做什么\n\n适合在个人站、仪表盘或工作流里接入轻量 AI 资讯，不需要额外申请密钥就能读取公开数据。\n\n> 内容以官方页面为准：[查看接口文档](https://aihot.news/agent?tab=api)。",
+      "body": "# AI 新闻开放 API\n\n[AIHOT Agent API](https://aihot.news/agent?tab=api) 提供公开的只读 REST API（v2.0.0）：匿名 GET 请求，无需 API Key。\n\n本站的 [AI 速递](#/ai) 已直接接入它：精选资讯、热点榜和最新日报都在浏览器里实时读取，不需要后端。\n\n## 可用能力\n\n- AI 精选动态\n- 全文搜索\n- 热点榜单\n- 日报 JSON 接口\n- OpenAPI 3.1 定义\n\n## 适合做什么\n\n适合在个人站、仪表盘或工作流里接入轻量 AI 资讯，不需要额外申请密钥就能读取公开数据。\n\n> 内容以官方页面为准：[查看接口文档](https://aihot.news/agent?tab=api)。",
       "readTime": 2
     },
     {
@@ -802,8 +914,25 @@ window.FORUM_CONTENT = {
     posts: "jade-forum:local-posts",
     comments: "jade-forum:comments",
     bookmarks: "jade-forum:bookmarks",
-    theme: "jade-forum:theme"
+    theme: "jade-forum:theme",
+    aiCache: "jade-forum:aihot-cache"
   };
+
+  const AIHOT_ORIGIN = "https://aihot.news";
+  const AI_TABS = [
+    { id: "selected", name: "精选资讯" },
+    { id: "hot", name: "热点榜" },
+    { id: "daily", name: "最新日报" }
+  ];
+  const AI_CATEGORIES = [
+    { id: "all", name: "全部" },
+    { id: "ai-models", name: "AI 模型" },
+    { id: "ai-products", name: "AI 产品" },
+    { id: "industry", name: "行业动态" },
+    { id: "paper", name: "论文" },
+    { id: "tip", name: "教程" },
+    { id: "opinion", name: "观点" }
+  ];
 
   const state = {
     posts: [],
@@ -817,7 +946,18 @@ window.FORUM_CONTENT = {
     currentId: null,
     bookmarks: new Set(readJSON(STORAGE.bookmarks, [])),
     comments: readJSON(STORAGE.comments, {}),
-    theme: localStorage.getItem(STORAGE.theme) || "light"
+    theme: localStorage.getItem(STORAGE.theme) || "light",
+    ai: {
+      tab: "selected",
+      category: "all",
+      query: "",
+      data: {},
+      loadedAt: {},
+      loading: false,
+      error: "",
+      stale: false,
+      reqId: 0
+    }
   };
 
   function readJSON(key, fallback) {
@@ -1019,6 +1159,9 @@ window.FORUM_CONTENT = {
     } else if (parts[0] === "about") {
       state.view = "detail";
       state.currentId = "about";
+    } else if (parts[0] === "ai") {
+      state.view = "ai";
+      state.ai.tab = AI_TABS.some((tab) => tab.id === parts[1]) ? parts[1] : "selected";
     } else if (parts[0] === "category" && parts[1]) {
       if (content.categories.some((item) => item.id === parts[1])) state.category = parts[1];
     } else if (parts[0] === "tag" && parts[1]) {
@@ -1169,6 +1312,7 @@ window.FORUM_CONTENT = {
     const items = [
       { id: "home", name: "首页", short: "首" },
       { id: "archive", name: "全部帖子", short: "列" },
+      { id: "ai", name: "AI 速递", short: "AI" },
       { id: "about", name: "关于本站", short: "关" }
     ];
 
@@ -1177,6 +1321,7 @@ window.FORUM_CONTENT = {
         const active =
           (item.id === "home" && state.view === "list" && state.category === "all" && !state.tag && !state.query) ||
           (item.id === "archive" && state.view === "list" && (state.category !== "all" || state.tag || state.query)) ||
+          (item.id === "ai" && state.view === "ai") ||
           (item.id === "about" && state.currentId === "about");
         return (
           '<button type="button" data-nav="' +
@@ -1197,6 +1342,7 @@ window.FORUM_CONTENT = {
       const active =
         (action === "home" && state.view === "list" && state.category === "all" && !state.tag && !state.query) ||
         (action === "archive" && state.view === "list" && (state.category !== "all" || state.tag || state.query)) ||
+        (action === "ai" && state.view === "ai") ||
         (action === "about" && state.currentId === "about");
       link.classList.toggle("active", active);
     });
@@ -1266,11 +1412,16 @@ window.FORUM_CONTENT = {
 
   function renderContentBar() {
     const isDetail = state.view === "detail";
+    const isAi = state.view === "ai";
     const post = isDetail ? state.posts.find((item) => item.id === state.currentId) : null;
     let crumb = "首页 / 全部帖子";
     let title = "最新动态";
 
-    if (isDetail && post) {
+    if (isAi) {
+      const tab = AI_TABS.find((item) => item.id === state.ai.tab);
+      crumb = "首页 / AI 速递";
+      title = tab ? tab.name : "AI 速递";
+    } else if (isDetail && post) {
       crumb = "首页 / " + categoryName(post.category) + " / 正文";
       title = post.title;
     } else if (state.query) {
@@ -1289,8 +1440,8 @@ window.FORUM_CONTENT = {
 
     $("#crumb").textContent = crumb;
     $("#content-title").textContent = title;
-    $("#sort-select").style.visibility = isDetail ? "hidden" : "visible";
-    const hero = $("#hero"); if (hero) hero.hidden = isDetail;
+    $("#sort-select").style.visibility = isDetail || isAi ? "hidden" : "visible";
+    const hero = $("#hero"); if (hero) hero.hidden = isDetail || isAi;
   }
 
   function renderCards() {
@@ -1340,6 +1491,284 @@ window.FORUM_CONTENT = {
         );
       })
       .join("") + renderPagination(total, totalPages, page);
+  }
+
+  function goAi(tab) {
+    closeSidebar();
+    navigate(tab && tab !== "selected" ? "/ai/" + tab : "/ai");
+  }
+
+  function aiCacheKey(tab) {
+    return tab === "selected" ? "selected:7d:50" : tab;
+  }
+
+  function aiEndpoint(tab, cursor) {
+    if (tab === "hot") return AIHOT_ORIGIN + "/api/v1/hot-topics";
+    if (tab === "daily") return AIHOT_ORIGIN + "/api/v1/dailies/latest";
+    const base = AIHOT_ORIGIN + "/api/v1/items?mode=selected&window=7d&limit=50";
+    return cursor ? base + "&cursor=" + encodeURIComponent(cursor) : base;
+  }
+
+  function formatAiTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).format(date);
+  }
+
+  function aiCategoryName(id) {
+    const found = AI_CATEGORIES.find((item) => item.id === id);
+    return found ? found.name : id || "未分类";
+  }
+
+  function loadAiData(options) {
+    const opts = options || {};
+    const tab = state.ai.tab;
+    const key = aiCacheKey(tab);
+    const now = Date.now();
+    if (!opts.force && state.ai.data[key] && now - (state.ai.loadedAt[key] || 0) < 60000) return;
+    if (state.ai.loading) return;
+
+    state.ai.loading = true;
+    state.ai.error = "";
+    state.ai.stale = false;
+    updateAiResults();
+
+    const reqId = ++state.ai.reqId;
+    const cache = readJSON(STORAGE.aiCache, {});
+    const cached = cache[key];
+    const headers = { Accept: "application/json" };
+    if (cached && cached.etag && !opts.force) headers["If-None-Match"] = cached.etag;
+
+    fetch(aiEndpoint(tab, opts.cursor), { headers: headers, credentials: "omit" })
+      .then((response) => {
+        if (response.status === 304 && cached) return cached.data;
+        if (!response.ok) {
+          const hint = response.status === 429
+            ? "（请求过于频繁，请稍后再试）"
+            : response.status === 406
+              ? "（接口要求开启压缩，浏览器请求已自动处理）"
+              : "";
+          throw new Error("HTTP " + response.status + hint);
+        }
+        const etag = response.headers.get("ETag");
+        return response.json().then((data) => {
+          if (etag) {
+            cache[key] = { etag: etag, data: data, time: Date.now() };
+            writeJSON(STORAGE.aiCache, cache);
+          }
+          return data;
+        });
+      })
+      .then((data) => {
+        if (reqId !== state.ai.reqId) return;
+        if (opts.append && tab === "selected" && state.ai.data[key] && Array.isArray(data.items)) {
+          const current = state.ai.data[key];
+          const ids = new Set((current.items || []).map((item) => item.id));
+          current.items = (current.items || []).concat(data.items.filter((item) => !ids.has(item.id)));
+          current.page = data.page || current.page;
+          state.ai.data[key] = current;
+        } else {
+          state.ai.data[key] = data;
+        }
+        state.ai.loadedAt[key] = Date.now();
+      })
+      .catch((error) => {
+        if (reqId !== state.ai.reqId) return;
+        state.ai.error = error && error.message ? error.message : "网络请求失败";
+        state.ai.stale = Boolean(state.ai.data[key]);
+      })
+      .finally(() => {
+        if (reqId !== state.ai.reqId) return;
+        state.ai.loading = false;
+        updateAiResults();
+      });
+  }
+
+  function filteredAiItems() {
+    const data = state.ai.data[aiCacheKey("selected")];
+    const items = data && Array.isArray(data.items) ? data.items.slice() : [];
+    const query = state.ai.query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (state.ai.category !== "all" && item.category !== state.ai.category) return false;
+      if (!query) return true;
+      const haystack = [
+        item.title,
+        item.originalTitle,
+        item.summary,
+        item.reason,
+        item.source && item.source.name
+      ].join(" ").toLowerCase();
+      return haystack.includes(query);
+    });
+  }
+
+  function updateAiResults() {
+    const box = $("#ai-results");
+    if (!box) return;
+
+    const tab = state.ai.tab;
+    const key = aiCacheKey(tab);
+    const data = state.ai.data[key];
+    let html = "";
+
+    if (state.ai.error && data) {
+      html += '<div class="ai-state"><strong>数据暂时无法刷新</strong><span>' +
+        escapeHtml(state.ai.error) + "，下面显示上次成功获取的内容。</span></div>";
+    }
+
+    if (!data) {
+      html += state.ai.loading
+        ? '<div class="ai-state"><strong>正在获取 AIHOT 数据</strong><span>匿名请求中，请稍候…</span></div>'
+        : '<div class="ai-state"><strong>暂时没有取到数据</strong><span>' +
+          escapeHtml(state.ai.error || "请点击「刷新数据」重试。") + "</span></div>";
+      box.innerHTML = html;
+      return;
+    }
+
+    if (tab === "selected") {
+      const items = filteredAiItems();
+      if (!items.length) {
+        html += '<div class="ai-state"><strong>没有匹配的资讯</strong><span>换个分类或关键词试试。</span></div>';
+      } else {
+        html += items.map((item) => {
+          const links = item.links || {};
+          const source = item.source && item.source.name ? item.source.name : "未知来源";
+          return (
+            '<article class="ai-card">' +
+            '<div class="ai-card-head"><span class="category-pill">' +
+            escapeHtml(aiCategoryName(item.category)) + "</span></div>" +
+            "<h4><a href=\"" + escapeHtml(safeUrl(links.aihot)) + "\" target=\"_blank\" rel=\"noreferrer\">" +
+            escapeHtml(item.title || "未命名资讯") + "</a></h4>" +
+            "<p>" + escapeHtml(item.summary || "") + "</p>" +
+            '<div class="ai-card-meta"><span>' + escapeHtml(source) + "</span>" +
+            "<span>" + formatAiTime(item.publishedAt) + "</span>" +
+            (safeUrl(links.original) !== "#"
+              ? '<a href="' + escapeHtml(safeUrl(links.original)) + '" target="_blank" rel="noreferrer">原文 ↗</a>'
+              : "") +
+            "</div></article>"
+          );
+        }).join("");
+      }
+      const page = data.page || {};
+      if (page.hasMore && page.nextCursor) {
+        html += '<button class="ai-more" type="button" data-ai-more="1">' +
+          (state.ai.loading ? "加载中…" : "加载更多资讯") + "</button>";
+      }
+    } else if (tab === "hot") {
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (!items.length) {
+        html += '<div class="ai-state"><strong>热点榜暂时为空</strong><span>稍后再刷新看看。</span></div>';
+      } else {
+        html += items.map((item) => {
+          const links = item.links || {};
+          const target = safeUrl(links.story || links.aihot || links.original);
+          const sources = Array.isArray(item.sourceNames) ? item.sourceNames.slice(0, 3).join(" · ") : "";
+          return (
+            '<article class="ai-card">' +
+            '<div class="ai-story"><span class="ai-rank">' + escapeHtml(item.rank || "") + "</span>" +
+            "<h4><a href=\"" + escapeHtml(target) + "\" target=\"_blank\" rel=\"noreferrer\">" +
+            escapeHtml(item.title || "热点事件") + "</a></h4></div>" +
+            "<p>" + escapeHtml(sources) + "</p>" +
+            '<div class="ai-card-meta"><span>' + escapeHtml(item.sourceCount || 0) + " 个来源</span>" +
+            "<span>" + escapeHtml(item.signalCount || 0) + " 条信号</span>" +
+            "<span>" + formatAiTime(item.latestAt) + "</span>" +
+            (safeUrl(links.original) !== "#"
+              ? '<a href="' + escapeHtml(safeUrl(links.original)) + '" target="_blank" rel="noreferrer">原文 ↗</a>'
+              : "") +
+            "</div></article>"
+          );
+        }).join("");
+      }
+    } else {
+      const report = data.report || {};
+      const lead = report.lead || {};
+      const sections = Array.isArray(report.sections) ? report.sections : [];
+      html += '<div class="ai-lead"><h4>' + escapeHtml(lead.title || "今日头条") + "</h4>" +
+        "<p>" + escapeHtml(lead.leadParagraph || "") + "</p></div>";
+      html += sections.map((section) => {
+        const items = Array.isArray(section.items) ? section.items : [];
+        return (
+          '<div class="ai-section-title">' + escapeHtml(section.label || "栏目") + "</div>" +
+          items.map((item) => {
+            const links = item.links || {};
+            const source = item.source && item.source.name ? item.source.name : "";
+            return (
+              '<article class="ai-card"><h4><a href="' +
+              escapeHtml(safeUrl(links.aihot || links.original)) +
+              '" target="_blank" rel="noreferrer">' + escapeHtml(item.title || "") + "</a></h4>" +
+              "<p>" + escapeHtml(item.summary || "") + "</p>" +
+              '<div class="ai-card-meta"><span>' + escapeHtml(source) + "</span>" +
+              (safeUrl(links.original) !== "#"
+                ? '<a href="' + escapeHtml(safeUrl(links.original)) + '" target="_blank" rel="noreferrer">原文 ↗</a>'
+                : "") +
+              "</div></article>"
+            );
+          }).join("")
+        );
+      }).join("");
+      if (safeUrl(report.links && report.links.aihot) !== "#") {
+        html += '<div class="ai-foot"><a href="' +
+          escapeHtml(safeUrl(report.links.aihot)) +
+          '" target="_blank" rel="noreferrer">阅读完整日报 ↗</a></div>';
+      }
+    }
+
+    html += '<div class="ai-foot"><span>数据来源：<a href="' + AIHOT_ORIGIN +
+      '" target="_blank" rel="noreferrer">AIHOT</a>' +
+      (state.ai.loadedAt[key] ? " · 更新于 " + formatAiTime(state.ai.loadedAt[key]) : "") +
+      '</span><span><a href="' + AIHOT_ORIGIN +
+      '/agent?tab=api" target="_blank" rel="noreferrer">接口文档</a> · <a href="' + AIHOT_ORIGIN +
+      '/openapi-v1.json" target="_blank" rel="noreferrer">OpenAPI</a></span></div>';
+
+    box.innerHTML = html;
+  }
+
+  function renderAiPanel() {
+    const panel = $("#ai-panel");
+    if (!panel) return;
+
+    const search = document.activeElement && document.activeElement.id === "ai-search" ? document.activeElement : null;
+    const caret = search ? search.selectionStart : null;
+    const tabs = AI_TABS.map((tab) =>
+      '<button type="button" data-ai-tab="' + tab.id + '" class="' +
+      (state.ai.tab === tab.id ? "active" : "") + '">' + tab.name + "</button>"
+    ).join("");
+    const chips = AI_CATEGORIES.map((category) =>
+      '<button type="button" data-ai-cat="' + category.id + '" class="' +
+      (state.ai.category === category.id ? "active" : "") + '">' + category.name + "</button>"
+    ).join("");
+
+    panel.innerHTML =
+      '<div class="ai-intro"><div><h3>AI 速递 · 实时接入</h3>' +
+      "<p>直接读取 AIHOT 公开接口：精选资讯、热点榜与最新日报。匿名只读，无需 API Key。</p></div>" +
+      '<span class="ai-badge">AIHOT v2 · 匿名只读</span></div>' +
+      '<div class="ai-toolbar"><div class="ai-tabs">' + tabs + "</div>" +
+      (state.ai.tab === "selected"
+        ? '<div class="ai-filters"><div class="ai-chips">' + chips + "</div>" +
+          '<label class="ai-search"><span>⌕</span><input id="ai-search" autocomplete="off" value="' +
+          escapeHtml(state.ai.query) + '" placeholder="筛选标题、摘要或来源..." /></label></div>'
+        : "") +
+      '<button class="ai-refresh" type="button" data-ai-refresh="1">↻ 刷新数据</button></div>' +
+      '<div class="ai-results" id="ai-results"></div>';
+
+    updateAiResults();
+    if (search) {
+      const next = $("#ai-search");
+      if (next) {
+        next.focus();
+        if (caret != null) {
+          try { next.setSelectionRange(caret, caret); } catch (error) { /* noop */ }
+        }
+      }
+    }
+    loadAiData();
   }
 
   function renderDetail() {
@@ -1427,6 +1856,7 @@ window.FORUM_CONTENT = {
 
   function renderToc() {
     if (!$("#toc-tags") && !$("#toc-block")) return;
+    if (state.view === "ai") return;
     if (state.view === "detail") {
       const post = state.posts.find((item) => item.id === state.currentId);
       const headings = post
@@ -1478,17 +1908,27 @@ window.FORUM_CONTENT = {
   function renderContent() {
     renderContentBar();
     const isDetail = state.view === "detail";
-    $("#post-list").hidden = isDetail;
+    const isAi = state.view === "ai";
+    const panel = $("#ai-panel");
+    $("#post-list").hidden = isDetail || isAi;
     $("#post-detail").hidden = !isDetail;
+    if (panel) panel.hidden = !isAi;
     if (isDetail) renderDetail();
+    else if (isAi) renderAiPanel();
     else renderCards();
   }
 
   function applyReadingMode() {
     const detail = state.view === "detail";
+    const ai = state.view === "ai";
     document.body.classList.toggle("reading-mode", detail);
+    document.body.classList.toggle("ai-mode", ai);
     const post = detail ? state.posts.find((item) => item.id === state.currentId) : null;
-    document.title = post ? post.title + " · JadeXusq" : "JadeXusq · 技术笔记与个人博客";
+    document.title = post
+      ? post.title + " · JadeXusq"
+      : ai
+        ? "AI 速递 · JadeXusq"
+        : "JadeXusq · 技术笔记与个人博客";
   }
 
   function renderAll() {
@@ -1677,6 +2117,38 @@ window.FORUM_CONTENT = {
       return;
     }
 
+    const aiTab = event.target.closest("[data-ai-tab]");
+    if (aiTab) {
+      event.preventDefault();
+      goAi(aiTab.getAttribute("data-ai-tab"));
+      return;
+    }
+
+    const aiCat = event.target.closest("[data-ai-cat]");
+    if (aiCat) {
+      event.preventDefault();
+      state.ai.category = aiCat.getAttribute("data-ai-cat") || "all";
+      $$("[data-ai-cat]").forEach((button) => {
+        button.classList.toggle("active", button === aiCat);
+      });
+      updateAiResults();
+      return;
+    }
+
+    if (event.target.closest("[data-ai-refresh]")) {
+      event.preventDefault();
+      loadAiData({ force: true });
+      return;
+    }
+
+    if (event.target.closest("[data-ai-more]")) {
+      event.preventDefault();
+      const data = state.ai.data[aiCacheKey("selected")];
+      const cursor = data && data.page && data.page.nextCursor;
+      if (cursor) loadAiData({ cursor: cursor, append: true, force: true });
+      return;
+    }
+
     const bookmark = event.target.closest("[data-bookmark]");
     if (bookmark) {
       event.preventDefault();
@@ -1704,6 +2176,7 @@ window.FORUM_CONTENT = {
       const type = action.getAttribute("data-action");
       if (type === "home") goHome();
       else if (type === "archive") goArchive();
+      else if (type === "ai") goAi();
       else if (type === "about") openPost("about");
       else if (type === "new-post") openPostModal();
       return;
@@ -1715,6 +2188,7 @@ window.FORUM_CONTENT = {
       const type = nav.getAttribute("data-nav");
       if (type === "home") goHome();
       else if (type === "archive") goArchive();
+      else if (type === "ai") goAi();
       else if (type === "about") openPost("about");
       return;
     }
@@ -1786,6 +2260,12 @@ window.FORUM_CONTENT = {
     searchTimer = setTimeout(() => {
       navigate(value ? "/search/" + encodeURIComponent(value) : "/archive");
     }, 160);
+  });
+
+  document.addEventListener("input", (event) => {
+    if (event.target.id !== "ai-search") return;
+    state.ai.query = event.target.value.trim();
+    updateAiResults();
   });
 
   $("#sort-select").addEventListener("change", (event) => {
