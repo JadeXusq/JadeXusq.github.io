@@ -481,6 +481,21 @@ body.reading-mode .detail-header { padding-top: 4px; }
   body.reading-mode .detail-back { top: 10px; }
 }
 
+.tool-links { display: grid; gap: 6px; padding-left: 10px; }
+.tool-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.tool-links a:hover { border-color: var(--accent); color: var(--accent); }
+.tool-links span { color: var(--faint); font-size: 11px; }
+
 .markdown-body img { max-width: 100%; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 16px 0; }
 
 </style>
@@ -542,6 +557,14 @@ body.reading-mode .detail-header { padding-top: 4px; }
           <div class="sidebar-card">
             <strong>静态优先的内容站</strong>
             <p>历史文章完整保留；收藏、评论与草稿只保存在当前浏览器。</p>
+          </div>
+
+          <div class="sidebar-section">
+            <p class="sidebar-title">常用工具</p>
+            <div class="tool-links">
+              <a href="https://jadexusq.github.io/grid-cutter/" target="_blank" rel="noreferrer">网格切割工具 <span>↗</span></a>
+              <a href="https://jadexusq.github.io/qr-generator/" target="_blank" rel="noreferrer">二维码生成器 <span>↗</span></a>
+            </div>
           </div>
         </div>
       </aside>
@@ -749,7 +772,7 @@ window.FORUM_CONTENT = {
       ],
       "date": "2023-01-11",
       "excerpt": "一个使用 Tinify 插件批量压缩图片的第三方库，保留自原站点的友情链接。",
-      "body": "# 资源与友链\n\n## tinify-compress-anywhere\n\ntinify-compress-anywhere 库是一个使用 Tinify 插件将图像文件从指定文件夹压缩到指定文件夹的第三方库，实现了多级目录接口下的图片全压缩。\n\n- [npm 包](https://www.npmjs.com/package/tinify-compress-anywhere)\n- [中文指引](https://jadexusq.github.io/docs/tinify-compress-anywhere/Readme_zh-CN.html)\n- [English guide](https://jadexusq.github.io/docs/tinify-compress-anywhere/)\n\n> 工具不是为了收藏，而是为了在需要时立刻想起它。",
+      "body": "# 资源与友链\n\n## tinify-compress-anywhere\n\ntinify-compress-anywhere 库是一个使用 Tinify 插件将图像文件从指定文件夹压缩到指定文件夹的第三方库，实现了多级目录接口下的图片全压缩。\n\n- [npm 包](https://www.npmjs.com/package/tinify-compress-anywhere)\n- [中文指引](https://jadexusq.github.io/docs/tinify-compress-anywhere/Readme_zh-CN.html)\n- [English guide](https://jadexusq.github.io/docs/tinify-compress-anywhere/)\n- [网格切割工具](https://jadexusq.github.io/grid-cutter/)\n- [二维码生成器](https://jadexusq.github.io/qr-generator/)\n\n> 工具不是为了收藏，而是为了在需要时立刻想起它。",
       "readTime": 2
     },
     {
@@ -761,7 +784,7 @@ window.FORUM_CONTENT = {
       ],
       "date": "2026-12-08",
       "excerpt": "JadeXusq 的个人内容角落：技术笔记、项目文档与长期可托管的小站。",
-      "body": "# 关于本站\n\n这里是 JadeXusq 的个人博客，记录前端开发、工程化实践和少量工具笔记。\n\n## 它适合什么\n\n- 写可复用的技术笔记与踩坑记录\n- 沉淀项目文档与工具使用说明\n- 作为长期可托管的个人内容主页\n\n## 技术形态\n\n站点由单个静态 HTML 文件构成，样式、内容与交互都内联其中。搜索、筛选、主题切换、收藏和评论都在浏览器本地完成，不需要数据库。\n\n## 外部链接\n\n- [GitHub：JadeXusq](https://github.com/JadeXusq)\n- [原博客地址](https://jadexusq.github.io/)\n\n> 打开就能读，读到有用就带走。",
+      "body": "# 关于本站\n\n这里是 JadeXusq 的个人博客，记录前端开发、工程化实践和少量工具笔记。\n\n## 它适合什么\n\n- 写可复用的技术笔记与踩坑记录\n- 沉淀项目文档与工具使用说明\n- 作为长期可托管的个人内容主页\n\n## 技术形态\n\n站点由单个静态 HTML 文件构成，样式、内容与交互都内联其中。搜索、筛选、主题切换、收藏和评论都在浏览器本地完成，不需要数据库。\n\n## 外部链接\n\n- [GitHub：JadeXusq](https://github.com/JadeXusq)\n- [原博客地址](https://jadexusq.github.io/)\n- [网格切割工具](https://jadexusq.github.io/grid-cutter/)\n- [二维码生成器](https://jadexusq.github.io/qr-generator/)\n\n> 打开就能读，读到有用就带走。",
       "readTime": 2
     }
   ]
