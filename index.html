@@ -628,6 +628,7 @@ body.reading-mode .detail-header { padding-top: 4px; }
 .home-feature-card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .home-feature-meta { display: flex; gap: 10px; margin-top: 8px; color: var(--faint); font-size: 10.5px; }
 .home-note { margin-top: 16px; color: var(--faint); font-size: 11.5px; text-align: center; }
+.tool-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 900px) {
   .home-grid { grid-template-columns: 1fr; }
@@ -1575,8 +1576,7 @@ window.FORUM_CONTENT = {
         '<div class="home-feature-meta"><span>' + formatDate(post.date) + "</span><span>约 " +
         (post.readTime || 3) + " 分钟</span></div></article>"
       ).join("") +
-      "</div></section></div>" +
-      '<div class="home-note">这里只放精选内容。归档、分类和标签用于查找全部文章。</div>';
+      "</div></section></div>";
 
     if (!data || (Date.now() - (state.ai.loadedAt[aiCacheKey("selected")] || 0) >= 60000)) {
       loadAiData({ tab: "selected" });
